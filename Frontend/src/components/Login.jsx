@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 
 import { Button } from '@/components/ui/button'
@@ -6,6 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 function Login({ onLogin, onSwitch }) {
+  const navigate = useNavigate()
+
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -30,10 +33,16 @@ function Login({ onLogin, onSwitch }) {
 
       const response = await api.post('/auth/login', formData)
 
-      setMessage(response.data.message)
-        alert("Login successful")
-      // Pass user details to App
-      onLogin(response.data.user)
+      // Backend returns `msg`, not `message`
+      setMessage(response.data.msg)
+      alert('Login successful')
+
+      // onLogin is optional (not passed when used as a standalone route)
+      if (typeof onLogin === 'function') {
+        onLogin(response.data.user)
+      }
+
+      navigate('/')
     } catch (error) {
       setMessage(error.response?.data?.msg || 'Login failed')
     } finally {
@@ -76,9 +85,15 @@ function Login({ onLogin, onSwitch }) {
 
         <p className="text-center text-sm mt-4">
           Don't have an account?{' '}
-          <button onClick={onSwitch} className="text-blue-600 font-semibold">
-            Register
-          </button>
+          {typeof onSwitch === 'function' ? (
+            <button onClick={onSwitch} className="text-blue-600 font-semibold">
+              Register
+            </button>
+          ) : (
+            <a href="/register" className="text-blue-600 font-semibold">
+              Register
+            </a>
+          )}
         </p>
       </CardContent>
     </Card>

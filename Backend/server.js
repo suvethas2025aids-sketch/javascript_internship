@@ -1,29 +1,85 @@
-const express = require('express')
-const app=express()
 
-const helmet=require('helmet')
-const cookiesPaser=require('cookie-parser')
-const cors=require('cors')
-const connectDB=require('./config/db')
-const errorHandler=require('./middleware/errorMiddleware')
-require('dotenv').config()
+const express = require('express');
+const app = express();
+
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const cors = require('cors');
+
+require('dotenv').config();
+
+// Database connection
+const connectDB = require('./config/db');
+
+// Error middleware
+const errorHandler = require('./middleware/errorMiddleware');
+
+// AI routes
+const aiRoutes = require('./routes/aiRoutes');
+
+// MongoDB connection
 connectDB()
-    .then(() => console.log("Database connected"))
-    .catch((err) => console.log(err));
-app.use(cors())
+    .then(() => {
+        console.log("Database connected successfully");
+    })
+    .catch((err) => {
+        console.error("Database connection error:", err);
+    });
 
-app.use(helmet())
-app.use(cookiesPaser())
-app.use(express.json()) //access data from req it will convert raw data into json format
-app.use('/auth',require('./routes/authRoutes'))
-app.use('/tasks',require('./routes/taskRoutes'))
-app.use('/api',require('./routes/uploadRoutes'))
+// CORS configuration
+app.use(cors({
+    origin: [
+        'http://localhost:5173',
+        'http://localhost:5174'
+    ],
+    credentials: true,
+    methods: [
+        'GET',
+        'POST',
+        'PUT',
+        'PATCH',
+        'DELETE',
+        'OPTIONS'
+    ],
+    allowedHeaders: [
+        'Content-Type',
+        'Authorization'
+    ]
+}));
 
-app.get('/api', (req,res)=>{
+// Security middleware
+app.use(helmet());
+
+// Cookie parser
+app.use(cookieParser());
+
+// JSON body parser
+app.use(express.json());
+
+// Authentication routes
+app.use('/auth', require('./routes/authRoutes'));
+
+// Task routes
+app.use('/tasks', require('./routes/taskRoutes'));
+
+// Upload routes
+app.use('/api', require('./routes/uploadRoutes'));
+
+// AI routes
+app.use('/ai', aiRoutes);
+
+// Test API route
+app.get('/api', (req, res) => {
     console.log(res.getHeaders());
-    res.send("Get api working")
-})
-app.use(errorHandler)
-app.listen(3000,()=>{
-    console.log('server running on 3000');
-})
+    res.send("Get API working");
+});
+
+// Global error handler
+app.use(errorHandler);
+
+// Start server
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});

@@ -1,43 +1,39 @@
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import Register from './components/Register';
+import Home from './pages/Home';
+import About from './pages/About';
+import Contact from './pages/Contact';
+import Service from './pages/Service';
+import ProductDetails from './pages/ProductDetails';
+import Task from './pages/Task';
+import AIChat from './components/ui/AIChat';
 
-import Students from "./components/Students"
-import {Button} from '@/components/ui/button'
-import Count from "./hooks/Count"
-// import Register from "./hooks/Register"
-import Users from "./hooks/Users"
-import { Route, Routes } from "react-router-dom"
-import Home from "./pages/Home"
-import About from "./pages/About"
-import Service from "./pages/Service"
-import Contact from "./pages/Contact"
-import Navbar from "./components/Navbar"
-import Products from "./pages/Products"
-import ProductDetails from "./pages/ProductDetails"
-import Task from "./pages/Task"
-import Login from "./components/Login"
-import Register from "./components/Register"
-const App = () => {
-  let name="test"
-  return (
-    <>
-      <Navbar/>
-      <Routes>
-          <Route path="/" Component={Home}/> 
-          <Route path="/about" Component={About}/> 
-          <Route path="/service" Component={Service}/> 
-          <Route path="/contact" Component={Contact}/>
-          <Route path="/task" Component={Task}/>
-          <Route path="/login" Component={Login}/>
-          <Route path="/register" Component={Register}/>
-          <Route path="/products" Component={Products}/>
-          <Route path="/productDetails/:id" Component={ProductDetails}/>
-      </Routes>
+import Login from './components/Login';
+import Navbar from './components/Navbar';
 
-      {/* <div className="pl-96 text-cyan-300 bg-blue-700 ">App</div> */}
+function App() {
+    return (
+        <>
+            <Navbar />
 
-
-
-    </>
-  )
+            <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/task" element={<Task />} />
+                
+                <Route path="/register" element={<Register />} />
+                <Route path="/service" element={<Service />} />
+                <Route path="/ai" element={<AIChat />} />
+                <Route
+                    path="/productDetails/:id"
+                    element={<ProductDetails />}
+                />
+            </Routes>
+        </>
+    );
 }
 
-export default App
+export default App;
