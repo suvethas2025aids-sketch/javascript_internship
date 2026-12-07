@@ -1,85 +1,76 @@
+const express = require('express')
+const connectDB = require('./config/db')
+const helmet = require('helmet')
+const cors = require('cors')
+const cookieParser = require('cookie-parser')
+const errorHandler = require('./middleware/errorMiddleware')
+const http=require('http')
+const {Server}=require('socket.io')
 
-const express = require('express');
-const app = express();
 
-const helmet = require('helmet');
-const cookieParser = require('cookie-parser');
-const cors = require('cors');
+require('dotenv').config()
 
-require('dotenv').config();
+const app = express()
 
-// Database connection
-const connectDB = require('./config/db');
-
-// Error middleware
-const errorHandler = require('./middleware/errorMiddleware');
-
-// AI routes
-const aiRoutes = require('./routes/aiRoutes');
-
-// MongoDB connection
 connectDB()
-    .then(() => {
-        console.log("Database connected successfully");
-    })
-    .catch((err) => {
-        console.error("Database connection error:", err);
-    });
 
-// CORS configuration
-app.use(cors({
-    origin: [
-        'http://localhost:5173',
-        'http://localhost:5174'
-    ],
+const server=http.createServer(app)
+
+const io = new Server(server, {
+  cors: {
+    origin: 'http://localhost:5173',
     credentials: true,
-    methods: [
-        'GET',
-        'POST',
-        'PUT',
-        'PATCH',
-        'DELETE',
-        'OPTIONS'
-    ],
-    allowedHeaders: [
-        'Content-Type',
-        'Authorization'
-    ]
-}));
+  },
+})
 
-// Security middleware
-app.use(helmet());
+// io.on("connection",(socket)=>{
+//     console.log("user connected");
+//     console.log("socket Id:",socket.id);
+//     socket.on("disconnect",()=>{
+//       console.log("user disconnected");      
+//     })
+// })
+// io.on("connection",(socket)=>{  
+//     socket.on('send_message', (message) => {
+//       console.log('Message received:', message)
+//     })
+// })
+// io.on("connection",(socket)=>{
+//     socket.emit('welcome',"greeting from server to client")
+// })
+// io.on("connection",(socket)=>{
+//   socket.on('send_messages',(message)=>{
+//     io.emit('receive_message',message)
+//   })
+// })
+// CORS configuration
+app.use(
+  cors({
+    origin: 'http://localhost:5173', // Change according to frontend port
+    credentials: true,
+  }),
+)
 
-// Cookie parser
-app.use(cookieParser());
+app.use(helmet())
 
-// JSON body parser
-app.use(express.json());
+app.use(express.json())
 
-// Authentication routes
-app.use('/auth', require('./routes/authRoutes'));
+// Read cookies from incoming requests
+app.use(cookieParser())
 
-// Task routes
-app.use('/tasks', require('./routes/taskRoutes'));
+// Routes
+app.use('/auth', require('./routes/authRoutes'))
+app.use('/tasks', require('./routes/taskRoutes'))
+app.use('/api', require('./routes/uploadRoutes'))
+app.use('/ai',require('./routes/aiRoutes'))
 
-// Upload routes
-app.use('/api', require('./routes/uploadRoutes'));
-
-// AI routes
-app.use('/ai', aiRoutes);
-
-// Test API route
 app.get('/api', (req, res) => {
-    console.log(res.getHeaders());
-    res.send("Get API working");
-});
+  res.send('Get api working')
+})
+require('./sockets/chatSockets')(io)
+// Error handler should be last
+app.use(errorHandler)
 
-// Global error handler
-app.use(errorHandler);
-
-// Start server
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+server.listen(3000, () => {
+  console.log('Server running on port 3000')
+})

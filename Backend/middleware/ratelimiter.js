@@ -1,16 +1,14 @@
-const rateLimit = require('express-rate-limit');
+const rateLimit=require('express-rate-limit')
 
-const ailimiter = rateLimit({
-    windowMs: 60 * 1000, // 1 minute
-    limit: 5,            // Maximum 5 requests
-
-    message: {
-        success: false,
-        message: "Too many requests. Please try again later."
+const aiLimiter=rateLimit({
+    windowMs:60*1000,
+    limit:5,
+    message:{
+        success:false,
+        message:"Too many request"
     },
+    standardHeaders:"draft-8",
+    legacyHeaders:false
 
-    standardHeaders: 'draft-8',
-    legacyHeaders: false
-});
-
-module.exports = ailimiter;
+})
+module.exports=aiLimiter

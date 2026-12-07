@@ -35,33 +35,26 @@ const login=async(req,res)=>{
         if(!isMatch){
             return res.status(400).json({msg:"Password wrong"})
         }
-        const token = jwt.sign(
-          {
-            id: user._id.toString(),
-            role: user.role,
-          },
-          process.env.JWT_SECRET,
-          {
-            expiresIn:"1d"
-          }
-        )
-        res.cookie("token",token,{
-            httpOnly:true,
-            sameSite:"lax",
+        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+          expiresIn: '7d',
         })
+
+        res.cookie('token', token, {
+          httpOnly: true,
+          secure: false,
+          sameSite: 'lax',
+          path: '/',
+          maxAge: 7 * 24 * 60 * 60 * 1000,
+        })
+
         res.status(200).json({
-            jwtToken:token,
-            msg:"Login Successful",
-            user:{
-                id:user._id,
-                name:user.name,
-                email:user.email,
-                role:user.role
-            }
+          success: true,
+          message: 'Login successful',
+          user,
         })
         
     } catch (error) {
-        res.status(500).json({ msg: 'registeration failed', error })
+        res.status(500).json({ msg: 'login failed', error })
     }
 }
 module.exports={register,login}

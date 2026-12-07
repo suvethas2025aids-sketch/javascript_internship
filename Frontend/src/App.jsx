@@ -8,6 +8,7 @@ import Service from './pages/Service';
 import ProductDetails from './pages/ProductDetails';
 import Task from './pages/Task';
 import AIChat from './components/ui/AIChat';
+import Chat from './pages/Chat';
 
 import Login from './components/Login';
 import Navbar from './components/Navbar';
@@ -23,7 +24,7 @@ function App() {
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/task" element={<Task />} />
-                
+                <Route path="/chat" element={<Chat />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/service" element={<Service />} />
                 <Route path="/ai" element={<AIChat />} />
