@@ -20,7 +20,7 @@ const createTask=async(req,res,next)=>{
 const getTasks=async(req,res,next)=>{
     try {
         const tasks=await Task.find({user:req.user.id})
-        res.status(200).json({data:tasks})
+        res.status(200).json({success:true, data:tasks})
     } catch (error) {
         next(error)
     }

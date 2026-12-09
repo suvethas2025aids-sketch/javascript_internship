@@ -71,6 +71,11 @@ require('./sockets/chatSockets')(io)
 // Error handler should be last
 app.use(errorHandler)
 
-server.listen(3000, () => {
-  console.log('Server running on port 3000')
-})
+// Export app for testing; only start the server when run directly
+if (require.main === module) {
+  server.listen(3000, () => {
+    console.log('Server running on port 3000')
+  })
+}
+
+module.exports = app
